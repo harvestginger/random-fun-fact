@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CurioFact - Discover Extraordinary Facts</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        h1, h2, h3.article-title {
+            font-family: 'Playfair Display', serif;
+        }
+    </style>
+</head>
+<body class="bg-[#fcfbf9]">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo, useEffect } = React;
+
+        // Mock data for facts
+        const factsDatabase = [
+            {
+                id: 1,
+                title: "The Shortest War in History",
+                category: "History",
+                summary: "Explore how the war between Britain and Zanzibar lasted only 38 to 45 minutes, making it the shortest war ever recorded.",
+                readTime: "4 min read",
+                steps: [
+                    {
+                        stepNumber: "Step 1: The Background",
+                        headline: "A Colonial Dispute Unfolds",
+                        content: "In 1896, Britain and Zanzibar had a territorial dispute over succession to the throne. The British supported one candidate while another ruler had already taken control. The conflict arose from colonial interests and competition for power in East Africa. This tension had been building for years due to imperial rivalries in the region."
+                    },
+                    {
+                        stepNumber: "Step 2: The Military Clash",
+                        headline: "38 Minutes of Combat",
+                        content: "On August 27, 1896, the British Navy arrived with warships and issued an ultimatum. When negotiations failed, they opened fire on the Sultan's palace. The Zanzibari forces, vastly outnumbered and outgunned, surrendered within 38 to 45 minutes of combat. Only about 500 people were killed, but it marked the end of an independent Zanzibar."
+                    },
+                    {
+                        stepNumber: "Step 3: The Legacy",
+                        headline: "A Record That Stands",
+                        content: "This conflict remains officially recognized in the Guinness World Records as the shortest war in human history. It serves as a historical reminder of colonial power dynamics and the rapid shifts in geopolitical control during the 19th century. The event reshaped East African politics and British imperial influence."
+                    }
+                ],
+                trending: true,
+                featured: true
+            },
+            {
+                id: 2,
+                title: "Photosynthesis: The Process That Built Our World",
+                category: "Science",
+                summary: "Understand how plants convert sunlight into chemical energy, sustaining nearly all life on Earth.",
+                readTime: "5 min read",
+                steps: [
+                    {
+                        stepNumber: "Step 1: Light Absorption",
+                        headline: "How Plants Capture Sunlight",
+                        content: "Plants contain a pigment called chlorophyll that absorbs light energy, primarily in the blue and red wavelengths. This process occurs in specialized structures within plant cells called chloroplasts. The light energy excites electrons to higher energy states, initiating a cascade of chemical reactions that will ultimately produce food for the plant."
+                    },
+                    {
+                        stepNumber: "Step 2: Chemical Transformation",
+                        headline: "Converting Light into Sugar",
+                        content: "The energy from light is used to split water molecules and combine carbon dioxide with hydrogen to create glucose (sugar). This happens in two main phases: the light-dependent reactions where water is split and energy is captured, and the light-independent reactions (Calvin cycle) where carbon dioxide is fixed into sugar. The process requires no additional input beyond sunlight and carbon dioxide."
+                    },
+                    {
+                        stepNumber: "Step 3: The Global Impact",
+                        headline: "Sustaining All Life",
+                        content: "Photosynthesis produces the oxygen we breathe and the food that directly or indirectly sustains all living organisms. It is estimated that photosynthetic organisms produce approximately 24 billion tons of biomass annually. Without this process, complex life as we know it would be impossible, making photosynthesis the most fundamental biological process on Earth."
+                    }
+                ],
+                trending: true,
+                featured: false
+            },
+            {
+                id: 3,
+                title: "The Great Barrier Reef: Nature's Underwater Metropolis",
+                category: "Nature",
+                summary: "Discover how coral polyps built the world's largest living structure, visible from space.",
+                readTime: "6 min read",
+                steps: [
+                    {
+                        stepNumber: "Step 1: Coral Foundation",
+                        headline: "Building Blocks of the Reef",
+                        content: "The Great Barrier Reef is composed of approximately 1,600 species of fish, 30 species of marine mammals, and over 400 species of hard and soft corals. Coral polyps are tiny animals that build the reef by secreting calcium carbonate to create hard skeletons. Over millions of years, these individual polyps have created a structure that spans over 2,300 kilometers along Australia's northeast coast."
+                    },
+                    {
+                        stepNumber: "Step 2: The Ecosystem",
+                        headline: "A Thriving Underwater Community",
+                        content: "The reef creates an intricate ecosystem where thousands of species coexist in symbiotic relationships. Symbiotic zooxanthellae algae live within coral tissue, providing nutrients through photosynthesis while the coral provides protection. This partnership is crucial for coral survival. The reef also provides nurseries for juvenile fish and breeding grounds for marine turtles and rays."
+                    },
+                    {
+                        stepNumber: "Step 3: Importance and Threats",
+                        headline: "A Global Treasure Under Pressure",
+                        content: "The Great Barrier Reef supports 215,000 people through tourism and fishing, contributing approximately 56 billion dollars to the global economy annually. However, rising ocean temperatures, ocean acidification, and pollution threaten its survival. Bleaching events in 2016 and 2017 affected approximately 2 trillion corals, highlighting the urgent need for conservation efforts to protect this irreplaceable natural wonder."
+                    }
+                ],
+                trending: false,
+                featured: false
+            },
+            {
+                id: 4,
+                title: "The Human Heart: An Engineering Marvel",
+                category: "Human Body",
+                summary: "Explore how your heart pumps blood through 60,000 miles of blood vessels every single day.",
+                readTime: "5 min read",
+                steps: [
+                    {
+                        stepNumber: "Step 1: Structural Design",
+                        headline: "Four Chambers Working in Harmony",
+                        content: "The human heart is a four-chambered organ with two upper chambers (atria) and two lower chambers (ventricles). The right side receives oxygen-poor blood from the body and pumps it to the lungs. The left side receives oxygen-rich blood from the lungs and pumps it throughout the body. This separation prevents mixing of oxygenated and deoxygenated blood, making the system highly efficient."
+                    },
+                    {
+                        stepNumber: "Step 2: The Pump Mechanism",
+                        headline: "Rhythmic Contractions Power Circulation",
+                        content: "The heart beats approximately 100,000 times per day, pumping about 2,000 gallons of blood daily. Each heartbeat follows a precise electrical signal initiated by the sinoatrial node, creating a coordinated contraction. The heart valves ensure blood flows in only one direction, preventing backflow. This rhythmic pumping creates blood pressure that propels oxygen and nutrients to every cell in the body."
+                    },
+                    {
+                        stepNumber: "Step 3: The Circulatory Network",
+                        headline: "An Intricate Transportation System",
+                        content: "Blood travels through arteries, which carry it away from the heart, and veins, which return it back. Capillaries, the tiniest blood vessels, allow nutrient and oxygen exchange at the cellular level. The total length of blood vessels in an adult human body is approximately 60,000 to 100,000 miles. This vast network ensures every cell receives the oxygen and nutrients it needs to function optimally."
+                    }
+                ],
+                trending: true,
+                featured: false
+            },
+            {
+                id: 5,
+                title: "Black Holes: Cosmic Mysteries Explained",
+                category: "Space",
+                summary: "Understand how black holes bend spacetime and why they are the universe's most extreme laboratories.",
+                readTime: "7 min read",
+                steps: [
+                    {
+                        stepNumber: "Step 1: Formation and Properties",
+                        headline: "When Massive Stars Collapse",
+                        content: "Black holes form when massive stars (at least 20 times the mass of our Sun) reach the end of their lives and collapse inward. This collapse creates a region of spacetime so densely packed that nothing, not even light, can escape once it crosses the event horizon. The event horizon is the point of no return, and beyond it lies the singularity where all mass is concentrated infinitely."
+                    },
+                    {
+                        stepNumber: "Step 2: Gravity and Spacetime Distortion",
+                        headline: "Bending the Fabric of Reality",
+                        content: "Black holes warp spacetime around them so severely that time itself moves differently near the event horizon. According to Einstein's theory of general relativity, massive objects curve spacetime, and black holes represent the ultimate expression of this principle. Matter approaching a black hole is torn apart by tidal forces before crossing the event horizon, creating accretion disks that emit powerful radiation."
+                    },
+                    {
+                        stepNumber: "Step 3: Scientific Significance",
+                        headline: "Windows into Fundamental Physics",
+                        content: "Black holes are crucial for understanding gravity, quantum mechanics, and the nature of spacetime itself. Observations of black holes have confirmed predictions made by Einstein a century ago. The first photograph of a black hole's shadow was captured in 2019, providing direct evidence of their existence. Studying black holes helps scientists understand the origin of the universe and the fate of matter and energy."
+                    }
+                ],
+                trending: false,
+                featured: true
+            },
+            {
+                id: 6,
+                title: "The Ancient Library of Alexandria",
+                category: "History",
+                summary: "Uncover the greatest repository of ancient knowledge and the tragedy of its loss.",
+                readTime: "6 min read",
+                steps: [
+                    {
+                        stepNumber: "Step 1: Founding and Growth",
+                        headline: "A Monument to Knowledge",
+                        content: "The Library of Alexandria was founded by Ptolemy I Soter around 280 BC in Alexandria, Egypt. It was built as part of the Musaeum, a research institution dedicated to studying the world's greatest knowledge. At its peak, the library contained an estimated 40,000 to 400,000 scrolls written in Greek, Egyptian, Hebrew, Persian, and other languages. Scholars believe it housed the most comprehensive collection of written knowledge in the ancient world."
+                    },
+                    {
+                        stepNumber: "Step 2: Center of Learning",
+                        headline: "Attracting the Brightest Minds",
+                        content: "The library attracted scholars, mathematicians, physicians, and philosophers from across the ancient world. Euclid taught geometry there, Archimedes conducted research, and numerous medical texts were translated and preserved. The library employed teams of scribes who created copies of important works, ensuring knowledge was preserved and spread throughout the Mediterranean. Visitors had access to works on mathematics, astronomy, medicine, philosophy, and history."
+                    },
+                    {
+                        stepNumber: "Step 3: Decline and Legacy",
+                        headline: "Loss and Historical Impact",
+                        content: "The library suffered multiple catastrophes including conquests, civil unrest, and fires. Historical accounts suggest various destructions occurred across several centuries, with no single definitive event. By the 5th century AD, much of its collection had been lost. The destruction of the Library of Alexandria represents one of history's greatest cultural losses, as countless works of ancient knowledge were permanently destroyed. Today, a modern Library of Alexandria stands as a tribute to the original."
+                    }
+                ],
+                trending: false,
+                featured: false
+            },
+            {
+                id: 7,
+                title: "Honeybees: Nature's Master Architects",
+                category: "Nature",
+                summary: "Learn how honeybees communicate through dance and build mathematically perfect hexagonal structures.",
+                readTime: "5 min read",
+                steps: [
+                    {
+                        stepNumber: "Step 1: Honeycomb Mathematics",
+                        headline: "Perfect Geometry in Nature",
+                        content: "Honeybees construct honeycombs using perfect hexagons, a shape that maximizes space while minimizing the amount of beeswax used. Mathematical studies have shown that hexagons are the most efficient shape for this purpose, and bees achieve this precision instinctively. Each cell is angled precisely to prevent honey from dripping out, and the structure can support 30 times its own weight in honey."
+                    },
+                    {
+                        stepNumber: "Step 2: The Dance Language",
+                        headline: "Communication Through Movement",
+                        content: "Honeybees communicate the location of food sources through a complex system known as the 'waggle dance.' A bee that has found flowers performs a figure-eight pattern with specific angles and durations that communicate the direction and distance to the food source relative to the sun. Other bees interpret this dance and can navigate directly to the resource with remarkable accuracy. This is one of the most sophisticated non-human communication systems known to science."
+                    },
+                    {
+                        stepNumber: "Step 3: Colony Organization",
+                        headline: "Collective Intelligence",
+                        content: "A honeybee colony functions as a superorganism with approximately 20,000 to 80,000 bees working in perfect coordination. The queen produces offspring, workers collect food and maintain the hive, and drones mate with virgin queens. Despite having brains smaller than a grain of sand, bees make complex decisions collectively about where to relocate their hive and how to allocate resources. Honeybees pollinate approximately 75 percent of global crops, making them essential to human survival."
+                    }
+                ],
+                trending: true,
+                featured: false
+            },
+            {
+                id: 8,
+                title: "The Multiverse: Is There More Than One Universe?",
+                category: "Space",
+                summary: "Explore the scientific theories suggesting our universe might be one of infinite parallel universes.",
+                readTime: "7 min read",
+                steps: [
+                    {
+                        stepNumber: "Step 1: The Inflationary Multiverse",
+                        headline: "An Endless Cosmic Inflation",
+                        content: "The theory of cosmic inflation suggests that the Big Bang didn't just happen once but may be a continuous process. According to this theory, universes are constantly bubbling into existence in different regions of space. Each bubble universe has its own physical laws and constants. Our universe might be just one bubble among infinite others, each with different properties. This theory is supported by observations of the cosmic microwave background radiation."
+                    },
+                    {
+                        stepNumber: "Step 2: The Quantum Multiverse",
+                        headline: "Infinite Possibilities in Quantum Mechanics",
+                        content: "Quantum mechanics suggests that every quantum event spawns multiple outcomes, each creating a branch of reality. According to the 'many-worlds interpretation,' whenever a quantum measurement occurs with multiple possible results, the universe splits into multiple branches where each outcome occurs. This means countless versions of Earth, and countless versions of you, exist in parallel universes making different choices at every moment."
+                    },
+                    {
+                        stepNumber: "Step 3: Scientific Implications",
+                        headline: "Testing the Untestable",
+                        content: "The multiverse concept is still theoretical and remains highly controversial in physics. Some scientists argue it's unfalsifiable and therefore not science, while others believe it's a logical consequence of accepted physics. If the multiverse exists, it would fundamentally reshape our understanding of reality, existence, and the laws of nature. Current experiments cannot directly observe other universes, making this one of science's greatest unsolved mysteries."
+                    }
+                ],
+                trending: false,
+                featured: false
+            },
+            {
+                id: 9,
+                title: "The Immune System: Your Body's Defense Army",
+                category: "Human Body",
+                summary: "Discover how trillions of microscopic soldiers protect you from disease every single day.",
+                readTime: "6 min read",
+                steps: [
+                    {
+                        stepNumber: "Step 1: Innate Immunity - The First Line",
+                        headline: "The Immediate Defense",
+                        content: "The innate immune system provides immediate protection against pathogens through physical barriers like skin and mucous membranes, as well as chemical barriers like stomach acid. White blood cells such as macrophages and neutrophils patrol the bloodstream, engulfing invaders. The complement system, a group of proteins, marks pathogens for destruction. These mechanisms are non-specific and don't require prior exposure to the invader."
+                    },
+                    {
+                        stepNumber: "Step 2: Adaptive Immunity - The Specialized Defense",
+                        headline: "Targeted Immune Response",
+                        content: "When an infection persists, the adaptive immune system activates, producing specialized cells called T cells and B cells. B cells produce antibodies that are specifically shaped to bind to antigens on invading pathogens. T cells directly attack infected cells. This system creates immunological memory, remembering past infections and responding faster to repeat encounters. This is why vaccines work and why you don't typically get the same illness twice."
+                    },
+                    {
+                        stepNumber: "Step 3: Coordination and Health",
+                        headline: "Keeping the Balance",
+                        content: "A healthy immune system requires adequate sleep, nutrition, exercise, and stress management. When the immune system malfunctions, it can lead to autoimmune diseases where it attacks the body's own cells, or immunodeficiencies where it fails to fight infections. The human body produces approximately 2 million immune cells every second. Your immune system works tirelessly 24/7, identifying and eliminating countless threats before you even become aware of them."
+                    }
+                ],
+                trending: false,
+                featured: false
+            },
+            {
+                id: 10,
+                title: "The Renaissance: Europe's Great Awakening",
+                category: "History",
+                summary: "Explore the intellectual and artistic revolution that transformed medieval Europe into the modern world.",
+                readTime: "6 min read",
+                steps: [
+                    {
+                        stepNumber: "Step 1: The Birth of a Movement",
+                        headline: "From Medieval to Modern",
+                        content: "The Renaissance began in Italy during the 14th century and spread throughout Europe over the following centuries. It marked a deliberate revival of classical Greek and Roman knowledge after the intellectual dormancy of the Middle Ages. Scholars rediscovered ancient texts and began questioning traditional religious and philosophical authorities. This period introduced humanism, which emphasized human potential and the study of classical literature, history, and philosophy."
+                    },
+                    {
+                        stepNumber: "Step 2: Artistic and Scientific Revolution",
+                        headline: "Masters of Creation and Discovery",
+                        content: "The Renaissance produced some of history's greatest artists and scientists including Leonardo da Vinci, Michelangelo, and Galileo. Artists developed perspective, anatomy knowledge, and new techniques that made art more realistic and powerful. Scientists began using observation and experimentation, laying the groundwork for the modern scientific method. The invention of the printing press by Gutenberg allowed ideas to spread rapidly, democratizing knowledge and accelerating intellectual progress."
+                    },
+                    {
+                        stepNumber: "Step 3: Legacy and Impact",
+                        headline: "Shaping the Modern World",
+                        content: "The Renaissance values of inquiry, creativity, and individualism became foundational to modern Western civilization. It sparked the Scientific Revolution and the Enlightenment, directly leading to modern science and philosophy. Renaissance patronage systems created new relationships between artists, scholars, and wealthy supporters. The period's emphasis on questioning authority and seeking truth through reason continues to influence education, science, and culture today. Without the Renaissance, the modern world as we know it would not exist."
+                    }
+                ],
+                trending: false,
+                featured: true
+            }
+        ];
+
+        // Main CurioFact App Component
+        function CurioFactApp() {
+            const [searchTerm, setSearchTerm] = useState("");
+            const [selectedCategory, setSelectedCategory] = useState("All");
+            const [selectedFact, setSelectedFact] = useState(null);
+            const [helpfulVotes, setHelpfulVotes] = useState({});
+
+            const categories = ["All", "Science", "History", "Nature", "Space", "Human Body"];
+
+            // Filter facts based on search and category
+            const filteredFacts = useMemo(() => {
+                return factsDatabase.filter(fact => {
+                    const matchesSearch = fact.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                                         fact.summary.toLowerCase().includes(searchTerm.toLowerCase());
+                    const matchesCategory = selectedCategory === "All" || fact.category === selectedCategory;
+                    return matchesSearch && matchesCategory;
+                });
+            }, [searchTerm, selectedCategory]);
+
+            // Get trending facts for sidebar
+            const trendingFacts = factsDatabase.filter(fact => fact.trending).slice(0, 4);
+            const featuredFacts = factsDatabase.filter(fact => fact.featured).slice(0, 3);
+
+            const handleHelpfulClick = (helpful) => {
+                if (selectedFact) {
+                    setHelpfulVotes(prev => ({
+                        ...prev,
+                        [selectedFact.id]: helpful
+                    }));
+                }
+            };
+
+            return (
+                <div className="min-h-screen bg-[#fcfbf9]">
+                    {/* Sticky Header */}
+                    <header className="sticky top-0 z-50 bg-white border-b border-slate-200 shadow-sm">
+                        <div className="max-w-7xl mx-auto px-6 py-4">
+                            <div className="flex items-center justify-between mb-4">
+                                <div className="flex items-center gap-2">
+                                    <div className="w-10 h-10 bg-[#0d5c3a] rounded-lg flex items-center justify-center">
+                                        <span className="text-white font-bold text-lg">C</span>
+                                    </div>
+                                    <h1 className="text-2xl font-bold text-slate-900">CurioFact</h1>
+                                </div>
+                                <nav className="hidden md:flex gap-1">
+                                    {categories.map(category => (
+                                        <button
+                                            key={category}
+                                            onClick={() => setSelectedCategory(category)}
+                                            className={`px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
+                                                selectedCategory === category
+                                                    ? "bg-[#0d5c3a] text-white"
+                                                    : "text-slate-600 hover:bg-slate-100"
+                                            }`}
+                                        >
+                                            {category}
+                                        </button>
+                                    ))}
+                                </nav>
+                            </div>
+                            
+                            {/* Search Bar */}
+                            <div className="relative">
+                                <svg className="absolute left-3 top-3 w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                </svg>
+                                <input
+                                    type="text"
+                                    placeholder="Search unique facts..."
+                                    value={searchTerm}
+                                    onChange={(e) => setSearchTerm(e.target.value)}
+                                    className="w-full pl-10 pr-4 py-2 border border-slate-200 rounded-lg text-slate-900 placeholder-slate-400 focus:ring-2 focus:ring-[#0d5c3a] focus:border-transparent outline-none transition-all"
+                                />
+                            </div>
+                        </div>
+                    </header>
+
+                    {/* Mobile Category Navigation */}
+                    <div className="md:hidden bg-white border-b border-slate-200 sticky top-[88px] z-40">
+                        <div className="max-w-7xl mx-auto px-6 py-3">
+                            <div className="overflow-x-auto flex gap-2">
+                                {categories.map(category => (
+                                    <button
+                                        key={category}
+                                        onClick={() => setSelectedCategory(category)}
+                                        className={`px-4 py-2 rounded-lg font-medium whitespace-nowrap text-sm transition-all ${
+                                            selectedCategory === category
+                                                ? "bg-[#0d5c3a] text-white"
+                                                : "text-slate-600 bg-slate-100"
+                                        }`}
+                                    >
+                                        {category}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* Main Content */}
+                    <main className="max-w-7xl mx-auto px-6 py-12">
+                        {!selectedFact ? (
+                            <>
+                                {/* Hero Section */}
+                                <section className="mb-16">
+                                    <h2 className="text-5xl md:text-6xl font-bold text-slate-900 mb-4 leading-tight">
+                                        Discover the World's Most Extraordinary Facts
+                                    </h2>
+                                    <p className="text-xl text-slate-600 max-w-2xl">
+                                        Step-by-step breakdowns of verified, mind-blowing truths across history, science, and nature.
+                                    </p>
+                                </section>
+
+                                {/* Main Grid Layout */}
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                    {/* Articles Feed */}
+                                    <div className="lg:col-span-2">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            {filteredFacts.length > 0 ? (
+                                                filteredFacts.map(fact => (
+                                                    <div
+                                                        key={fact.id}
+                                                        onClick={() => setSelectedFact(fact)}
+                                                        className="bg-white rounded-lg border border-slate-200 overflow-hidden hover:-translate-y-1 hover:shadow-md transition-all duration-300 cursor-pointer group"
+                                                    >
+                                                        <div className="h-40 bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center relative overflow-hidden">
+                                                            <div className="text-slate-400 opacity-50 group-hover:scale-110 transition-transform duration-300">
+                                                                <svg className="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                                                                </svg>
+                                                            </div>
+                                                        </div>
+                                                        <div className="p-5">
+                                                            <div className="flex items-center gap-2 mb-3">
+                                                                <span className="inline-block px-3 py-1 bg-[#0d5c3a] text-white text-xs font-semibold rounded-full">
+                                                                    {fact.category}
+                                                                </span>
+                                                                {fact.featured && (
+                                                                    <span className="inline-block px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-semibold rounded-full">
+                                                                        Featured
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                            <h3 className="article-title text-lg font-bold text-slate-900 mb-2 line-clamp-2 group-hover:text-[#0d5c3a] transition-colors">
+                                                                {fact.title}
+                                                            </h3>
+                                                            <p className="text-slate-600 text-sm mb-4 line-clamp-2">
+                                                                {fact.summary}
+                                                            </p>
+                                                            <div className="flex items-center justify-between">
+                                                                <span className="text-xs text-slate-500 font-medium">
+                                                                    {fact.readTime}
+                                                                </span>
+                                                                <button className="text-[#0d5c3a] font-semibold text-sm hover:text-slate-900 transition-colors">
+                                                                    Read Guide →
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ))
+                                            ) : (
+                                                <div className="col-span-2 py-12 text-center">
+                                                    <p className="text-slate-600 text-lg">No facts found matching your search.</p>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+
+                                    {/* Sidebar */}
+                                    <aside className="hidden lg:block">
+                                        {/* Trending Facts */}
+                                        <div className="bg-white rounded-lg border border-slate-200 p-6 mb-6">
+                                            <h3 className="font-bold text-slate-900 text-lg mb-4 flex items-center gap-2">
+                                                <span className="text-red-500">🔥</span> Trending Facts
+                                            </h3>
+                                            <ul className="space-y-3">
+                                                {trendingFacts.map(fact => (
+                                                    <li
+                                                        key={fact.id}
+                                                        onClick={() => setSelectedFact(fact)}
+                                                        className="text-sm text-slate-700 hover:text-[#0d5c3a] cursor-pointer transition-colors pb-3 border-b border-slate-100 last:border-0 last:pb-0"
+                                                    >
+                                                        <p className="font-medium hover:underline">{fact.title}</p>
+                                                        <p className="text-xs text-slate-500 mt-1">{fact.category}</p>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+
+                                        {/* Editor's Choice */}
+                                        <div className="bg-white rounded-lg border border-slate-200 p-6">
+                                            <h3 className="font-bold text-slate-900 text-lg mb-4 flex items-center gap-2">
+                                                <span className="text-blue-500">⭐</span> Editor's Choice
+                                            </h3>
+                                            <ul className="space-y-3">
+                                                {featuredFacts.map(fact => (
+                                                    <li
+                                                        key={fact.id}
+                                                        onClick={() => setSelectedFact(fact)}
+                                                        className="text-sm text-slate-700 hover:text-[#0d5c3a] cursor-pointer transition-colors pb-3 border-b border-slate-100 last:border-0 last:pb-0"
+                                                    >
+                                                        <p className="font-medium hover:underline">{fact.title}</p>
+                                                        <p className="text-xs text-slate-500 mt-1">{fact.category}</p>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    </aside>
+                                </div>
+                            </>
+                        ) : (
+                            /* Fact Guide View */
+                            <div className="max-w-4xl mx-auto">
+                                <button
+                                    onClick={() => setSelectedFact(null)}
+                                    className="mb-6 inline-flex items-center gap-2 text-[#0d5c3a] font-semibold hover:text-slate-900 transition-colors"
+                                >
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                                    </svg>
+                                    Back to Facts
+                                </button>
+
+                                {/* Article Header */}
+                                <div className="mb-8">
+                                    <div className="flex items-center gap-3 mb-4">
+                                        <span className="inline-block px-4 py-2 bg-[#0d5c3a] text-white text-sm font-semibold rounded-full">
+                                            {selectedFact.category}
+                                        </span>
+                                        <span className="text-slate-500 text-sm">{selectedFact.readTime}</span>
+                                    </div>
+                                    <h1 className="text-5xl md:text-6xl font-bold text-slate-900 mb-4 leading-tight">
+                                        {selectedFact.title}
+                                    </h1>
+                                    <p className="text-xl text-slate-600 max-w-2xl">
+                                        {selectedFact.summary}
+                                    </p>
+                                </div>
+
+                                {/* Steps Container */}
+                                <div className="space-y-12 mb-12">
+                                    {selectedFact.steps.map((step, index) => (
+                                        <div key={index} className="bg-white rounded-lg border border-slate-200 overflow-hidden">
+                                            <div className="grid grid-cols-1 md:grid-cols-2">
+                                                {/* Content */}
+                                                <div className="p-8">
+                                                    <div className="mb-4">
+                                                        <span className="inline-block text-sm font-bold text-[#0d5c3a] bg-slate-100 px-3 py-1 rounded-md mb-2">
+                                                            {step.stepNumber}
+                                                        </span>
+                                                    </div>
+                                                    <h2 className="text-2xl font-bold text-slate-900 mb-4">
+                                                        {step.headline}
+                                                    </h2>
+                                                    <p className="text-slate-700 leading-relaxed">
+                                                        {step.content}
+                                                    </p>
+                                                </div>
+
+                                                {/* Illustration Area */}
+                                                <div className="bg-gradient-to-br from-slate-50 to-slate-100 p-8 flex items-center justify-center">
+                                                    <div className="text-center">
+                                                        <div className="w-24 h-24 bg-slate-200 rounded-lg flex items-center justify-center mx-auto mb-4">
+                                                            <svg className="w-12 h-12 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 6v6m0 0v6m0-6h6m0 0h6m-6-6H6" />
+                                                            </svg>
+                                                        </div>
+                                                        <p className="text-sm text-slate-500">Visual Reference</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                {/* Helpfulness Widget */}
+                                <div className="bg-white rounded-lg border border-slate-200 p-8 text-center">
+                                    <h3 className="text-lg font-bold text-slate-900 mb-4">
+                                        Did this fact surprise you?
+                                    </h3>
+                                    <div className="flex items-center justify-center gap-4">
+                                        <button
+                                            onClick={() => handleHelpfulClick(true)}
+                                            className={`px-6 py-3 rounded-lg font-semibold transition-all duration-300 ${
+                                                helpfulVotes[selectedFact.id] === true
+                                                    ? "bg-[#0d5c3a] text-white"
+                                                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                                            }`}
+                                        >
+                                            👍 Yes ({helpfulVotes[selectedFact.id] === true ? "Voted" : "Vote"})
+                                        </button>
+                                        <button
+                                            onClick={() => handleHelpfulClick(false)}
+                                            className={`px-6 py-3 rounded-lg font-semibold transition-all duration-300 ${
+                                                helpfulVotes[selectedFact.id] === false
+                                                    ? "bg-slate-400 text-white"
+                                                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                                            }`}
+                                        >
+                                            👎 No ({helpfulVotes[selectedFact.id] === false ? "Voted" : "Vote"})
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Related Facts */}
+                                <div className="mt-12">
+                                    <h3 className="text-2xl font-bold text-slate-900 mb-6">
+                                        More in {selectedFact.category}
+                                    </h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                        {factsDatabase
+                                            .filter(fact => fact.category === selectedFact.category && fact.id !== selectedFact.id)
+                                            .slice(0, 2)
+                                            .map(fact => (
+                                                <div
+                                                    key={fact.id}
+                                                    onClick={() => setSelectedFact(fact)}
+                                                    className="bg-white rounded-lg border border-slate-200 p-6 hover:-translate-y-1 hover:shadow-md transition-all duration-300 cursor-pointer"
+                                                >
+                                                    <h4 className="article-title text-lg font-bold text-slate-900 mb-2 hover:text-[#0d5c3a]">
+                                                        {fact.title}
+                                                    </h4>
+                                                    <p className="text-slate-600 text-sm">
+                                                        {fact.summary}
+                                                    </p>
+                                                </div>
+                                            ))}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </main>
+
+                    {/* Footer */}
+                    <footer className="bg-slate-900 text-slate-300 mt-16">
+                        <div className="max-w-7xl mx-auto px-6 py-12">
+                            <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                                <div>
+                                    <div className="flex items-center gap-2 mb-4">
+                                        <div className="w-8 h-8 bg-[#0d5c3a] rounded-lg flex items-center justify-center">
+                                            <span className="text-white font-bold">C</span>
+                                        </div>
+                                        <span className="font-bold text-white">CurioFact</span>
+                                    </div>
+                                    <p className="text-sm">Discover extraordinary facts about our world.</p>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold text-white mb-4">Company</h4>
+                                    <ul className="space-y-2">
+                                        <li><a href="#" className="text-sm hover:text-[#0d5c3a] transition-colors">About Us</a></li>
+                                        <li><a href="#" className="text-sm hover:text-[#0d5c3a] transition-colors">Careers</a></li>
+                                        <li><a href="#" className="text-sm hover:text-[#0d5c3a] transition-colors">Press</a></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold text-white mb-4">Resources</h4>
+                                    <ul className="space-y-2">
+                                        <li><a href="#" className="text-sm hover:text-[#0d5c3a] transition-colors">Fact-Checking Policy</a></li>
+                                        <li><a href="#" className="text-sm hover:text-[#0d5c3a] transition-colors">Sources</a></li>
+                                        <li><a href="#" className="text-sm hover:text-[#0d5c3a] transition-colors">Submit a Fact</a></li>
+                                    </ul>
+                                </div>
+                                <div>
+                                    <h4 className="font-bold text-white mb-4">Contact</h4>
+                                    <ul className="space-y-2">
+                                        <li><a href="mailto:hello@curiofact.com" className="text-sm hover:text-[#0d5c3a] transition-colors">hello@curiofact.com</a></li>
+                                        <li><a href="#" className="text-sm hover:text-[#0d5c3a] transition-colors">Support</a></li>
+                                        <li><a href="#" className="text-sm hover:text-[#0d5c3a] transition-colors">Feedback</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div className="border-t border-slate-700 pt-8 text-center text-sm">
+                                <p>&copy; 2024 CurioFact. All rights reserved. | <a href="#" className="hover:text-[#0d5c3a] transition-colors">Privacy Policy</a> | <a href="#" className="hover:text-[#0d5c3a] transition-colors">Terms of Service</a></p>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        }
+
+        // Render the app
+        ReactDOM.render(<CurioFactApp />, document.getElementById('root'));
+    </script>
+</body>
+</html>
